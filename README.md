@@ -45,6 +45,8 @@ respected for loading indicators and automatic scrolling.
 1. Add up to **five PDF/TXT papers**, together or individually, up to 5 MB each.
 2. Click **Index papers**. Each paper gets its own Chroma collection.
 3. Select a paper and ask a question. Open the source passages to verify the answer.
+4. Ask a follow-up in the same paper. Select a question in **Conversation history**
+   to revisit its answer and sources, or use **New chat** to reset that paper's conversation.
 
 PDF extraction supports selectable text and retains page numbers, up to 200 pages.
 Password-protected PDFs and image-only scans are unsupported; run OCR separately.
@@ -95,7 +97,9 @@ flowchart LR
     G --> O[Answer with references]
 ```
 
-The Q&A graph is `START -> retrieve -> generate -> END`. Clients are injected into
+The Q&A graph retrieves passages and then generates an answer. With conversation
+history, it first rewrites the question so references from previous turns can be
+searched. Answer generation uses the freshly retrieved passages. Clients are injected into
 its nodes so tests can replace external services.
 
 Documents do not train the chat model. Changing the embedding model requires fresh
@@ -126,16 +130,16 @@ serialization deprecation warning; it is not a test failure.
 - The browser supports five papers; the server caps resident indexes at eight.
   Abandoned indexes are released on server shutdown. Refresh checks saved index
   references; server restarts require re-uploading before generating new results.
-- Answers and source passages are stored in sessionStorage for the current browser
-  tab. Raw uploads and unindexed files are kept only until refresh.
-- Embeddings are local, but selected passages go to Groq. Provider terms, network
+- The browser tab stores the latest eight answers and their sources per paper.
+  Follow-ups use up to three recent turns. Raw uploads and unindexed files are kept only until refresh.
+- Embeddings are local. Questions, recent turns and selected passages go to Groq. Provider terms, network
   availability, model access and quotas apply.
 - Retrieval may miss relevant evidence or return irrelevant passages. Verify the answer against the passages and the original document.
 - Context limits count characters, not tokens. There is no global admission control,
   end-to-end deadline, durable ingestion job, or deduplication/recovery guarantee.
   API questions are limited to 2,000 characters; direct engine callers are unbounded.
 - Files are parsed in memory. Batching limits write size, not arbitrary document
-  memory use. There is no web search, conversation memory, or agent planning.
+  memory use. The app has no web search or agent planning.
 
 For the file-by-file walkthrough, read [the learning guide](docs/LEARNING_GUIDE.md).
 For a reproducible quality check, use [the evaluation checklist](docs/EVALUATION.md).

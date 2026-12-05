@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A focused workspace for document research with verifiable source passages.">
+  <title>Research Assistant</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="/static/styles.css" rel="stylesheet">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to workspace</a>
+  <aside id="paper-sidebar" class="sidebar" aria-label="Paper library">
+    <a class="brand" href="/">Research Assistant</a>
+    <div class="library-heading"><h2>Papers</h2></div>
+    <label id="dropzone" class="dropzone" tabindex="0">
+      <input id="file" type="file" accept=".pdf,.txt" multiple class="visually-hidden">
+      <span class="upload-icon" aria-hidden="true">↥</span>
+      <strong>Drop your papers here</strong><span>or <u>browse files</u></span>
+      <small>Up to 5 PDF/TXT files · 5 MB each</small>
+    </label>
+    <div id="file-card" class="file-card" hidden><span class="file-icon">▤</span><div><strong id="filename"></strong><small id="filesize"></small></div></div>
+    <ul id="paper-list" class="paper-list" aria-label="Selected papers"></ul>
+    <button id="index" class="btn btn-primary full" disabled>Index papers</button>
+    <button id="sample" class="sample-button">No document? Try the sample</button>
+    <button id="clear" class="clear-button" hidden>Clear workspace</button>
+    <div class="sidebar-bottom"><strong>Services</strong><div id="service-status" class="service-status" aria-live="polite">Checking local services...</div><button id="check-services" class="text-button">Check again</button><details><summary>Privacy & storage</summary><p>Embeddings run locally. Questions, recent conversation turns, and selected passages go to Groq. Paper references and recent conversations are saved in this browser tab to survive refresh. Server indexes last until cleared or the server stops. Clear workspace removes tab data and indexes. Scans need OCR.</p></details></div>
+  </aside>
+  <div class="main-shell">
+    <header class="topbar"><div class="topbar-start"><button id="paper-toggle" class="secondary-button mobile-paper-toggle" aria-controls="paper-dialog" aria-expanded="false">Papers</button><span>Document workspace</span></div><span id="activity" class="local-pill" aria-live="polite">Local session</span></header>
+    <main id="main-content" tabindex="-1">
+      <h1>Research Assistant</h1>
+      <p class="lead-copy">Ask questions about your documents and review the sources behind each answer.</p>
+      <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+      <section id="welcome" class="welcome-card"><div><h2>Start with a paper</h2><p>Add a PDF or text file, then index it to start asking questions.</p></div><button id="open-upload" class="secondary-button">Add papers</button></section>
+      <section id="document-summary" class="document-summary" hidden><div><span class="ready-mark">✓</span><strong id="indexed-name"></strong><span class="ready-label">Indexed</span></div><div class="summary-stats"><span><b id="chunk-count">0</b> passages</span><span><b id="page-count">0</b> readable pages</span></div></section>
+      <section id="qa-panel" class="question-card"><div class="question-heading"><h2>Ask a question</h2></div>
+        <label for="qa-document" class="paper-selector-label">Paper to ask about</label><select id="qa-document" class="paper-selector" disabled><option>Index a paper first</option></select>
+        <section id="conversation-history" class="conversation-history" aria-labelledby="conversation-heading" hidden>
+          <div class="conversation-heading"><h3 id="conversation-heading">Conversation history</h3><button id="new-chat" type="button" class="secondary-button">New chat</button></div>
+          <ol id="conversation-turns"></ol>
+        </section>
+        <form id="question-form"><label for="question" class="visually-hidden">Your question</label><textarea id="question" maxlength="2000" rows="4" placeholder="What are the main findings, and what evidence supports them?" aria-describedby="question-hint" disabled></textarea><div class="question-bottom"><div class="question-guidance"><span id="question-hint">Index a document to start your research.</span><small>Submit with Ctrl / Cmd + Enter</small></div><button id="ask" class="btn btn-primary" disabled>Ask question</button></div></form>
+        <div class="suggestions"><span>Try asking</span><button type="button" data-question="What are the main findings?">Main findings</button><button type="button" data-question="What limitations are discussed?">Limitations</button><button type="button" data-question="Summarize the key ideas in this document.">Key ideas</button></div>
+      </section>
+      <section id="results" class="results-grid" hidden><article class="answer-card"><div class="result-title"><h2>Answer</h2><span id="elapsed"></span></div><p id="asked-question" class="asked-question"></p><div id="answer" class="answer-text"></div><div class="answer-footer"><span>Grounded in your document</span><div class="answer-actions"><button id="copy-answer" class="text-button">Copy answer</button><button id="download" class="text-button">Download answer</button></div></div></article><aside class="evidence-card"><div class="result-title"><h2>Sources</h2><span id="source-count"></span></div><p class="evidence-intro">Open a passage to verify a cited claim.</p><div id="sources"></div></aside></section>
+      <footer><span>Local document research</span><span>AI can make mistakes. Always verify important claims.</span></footer>
+    </main>
+  </div>
+  <dialog id="paper-dialog" class="paper-dialog" aria-labelledby="paper-dialog-title"><div class="dialog-heading"><h2 id="paper-dialog-title">Your papers</h2><button id="close-papers" class="secondary-button">Done</button></div><div id="mobile-paper-slot"></div></dialog>
+</body>
+</html>
